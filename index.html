@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Remoland</title>
-<meta name="claude:search" content="A play-money casino mini app for phones with a lobby of six games: blackjack with AI dealers, Casino Hold'em poker, Casino War, baccarat, a two-dice over/under seven game and Apple of Fortune, a ten-row pick-an-apple ladder. One shared chip balance, deep blue crypto-casino styling with photorealistic AI dealers. Resembles a Telegram mini app game hub like Notcoin or Stake Originals.">
+<meta name="claude:search" content="A play-money casino mini app for phones with a lobby of seven games: European roulette with a holographic 3D wheel and live-style HUD, blackjack with AI dealers, Casino Hold'em poker, Casino War, baccarat, a two-dice over/under seven game and Apple of Fortune, a ten-row pick-an-apple ladder. One shared chip balance, deep blue crypto-casino styling with photorealistic AI dealers. Resembles a Telegram mini app game hub like Notcoin or Stake Originals.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -71,6 +71,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 .grid{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{position:relative;border-radius:18px;overflow:hidden;min-height:150px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:inset 0 0 0 1px #ffffff14,0 8px 18px #0006;transition:transform .1s}
 .tile:active{transform:scale(.97)}
+.tile.wide{grid-column:1/-1;min-height:190px}
 .tile{min-height:168px;background-size:cover!important;background-position:center!important}
 .tile.has-img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#000000cc 100%)}.tile.has-img b,.tile.has-img small{z-index:1}
 .tile svg.art{position:absolute;inset:0;width:100%;height:100%}
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
   <h1 class="pg">Play Game</h1>
   <div class="hero">
     <h2>Remo<br><span>land</span></h2>
-    <p id="heroP">6 ігор, живі AI-ділерки, миттєві роздачі</p>
+    <p id="heroP">7 ігор, живі AI-ділерки, миттєві роздачі</p>
     <div class="faces"><img src="d1.jpg" alt=""><img src="d2.jpg" alt=""><img src="d0.jpg" alt=""><img src="d4.jpg" alt=""></div>
   </div>
   <div class="grid" id="tiles"></div>
@@ -311,6 +312,53 @@ body.land #poker .board{--cw:38px}body.land #poker .board .c{margin-left:4px}bod
     <div class="acts n2" id="aPlay" hidden><button id="aRnd"></button><button class="warn" id="aCash"></button></div>
   </div>
 </section>
+
+<!-- ROULETTE -->
+<style>
+#roul .felt{padding:0 8px 8px;gap:6px;justify-content:flex-start}
+.stage{position:relative;margin:0 -8px;height:clamp(220px,36vh,330px);flex:none;background:radial-gradient(ellipse 70% 80% at 50% 60%,#123a5c 0%,#0a1f33 55%,#060f19 100%);border-bottom:1px solid #2fd3ff33;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:10px;top:10px;padding:8px 10px;border-radius:12px;background:#0b1622d9;border:1.5px solid #2fd3ff55;box-shadow:0 0 18px #2fd3ff22;min-width:128px;font-family:Outfit,sans-serif;transition:border-color .3s,box-shadow .3s}
+.hud .k{font-size:10px;font-weight:800;letter-spacing:.8px;color:#7fe3ff}
+.hud .v{font-size:12px;color:#cfe3f5;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.hud .big{display:flex;align-items:center;gap:8px;margin-top:4px}
+.hud .num{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-size:20px;font-weight:900;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55}
+.hud .num.r{background:#d01c2c}.hud .num.k{background:#16181d}.hud .num.z{background:#0d9a4d}
+.hud .lbl2{font-size:17px;font-weight:900;color:#fff}
+.hud.ok{border-color:#00e701aa;box-shadow:0 0 22px #00e70144}.hud.ok .k{color:var(--green)}
+.hud.warn{border-color:#ffd34daa;box-shadow:0 0 22px #ffd34d33}.hud.warn .k{color:var(--gold)}
+.live{position:absolute;right:10px;top:10px;font-size:10px;font-weight:900;letter-spacing:.8px;color:#fff;background:#d01c2c;border-radius:5px;padding:2px 6px}
+.status{position:absolute;right:10px;bottom:8px;font-size:10px;font-weight:800;letter-spacing:.8px;color:#7fe3ff;text-transform:uppercase}
+.rhist{display:flex;gap:4px;overflow:hidden;min-height:26px;align-items:center;flex:none}
+.rhist i{flex:none;font-style:normal;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;box-shadow:inset 0 -2px 0 #0004}
+.rhist i.r{background:#d01c2c}.rhist i.k{background:#16181d;box-shadow:inset 0 0 0 1px #ffffff22}.rhist i.z{background:#0d9a4d}
+.rhist i:first-child{outline:2px solid var(--gold);outline-offset:1px}
+.rhist .res{text-align:right}.rhist .res small{display:none}.rhist .tb{margin-left:8px;font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap}.rhist .tb b{color:var(--ink);font-size:15px}
+.board{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;display:grid;grid-template-columns:32px 38px repeat(3,1fr);grid-auto-rows:minmax(28px,1fr);gap:3px;padding:2px}
+.board::-webkit-scrollbar{display:none}
+.rc{position:relative;border-radius:6px;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;border:1px solid #ffffff2e;background:#ffffff0a;padding:0;min-height:28px}
+.rc.n.r{background:linear-gradient(180deg,#e0283a,#a8121f)}.rc.n.k{background:linear-gradient(180deg,#2a2d35,#121318)}.rc.n.z{background:linear-gradient(180deg,#16b25c,#0a7a3c)}
+.rc.o,.rc.dz{font-size:10px;font-weight:800;color:#e9f0f6}
+.rc.o span,.rc.dz span{writing-mode:vertical-rl;transform:rotate(180deg)}
+.rc.o.red{background:#a8121f}.rc.o.black{background:#16181d}
+.rc.col{font-size:11px}
+.rc.win{box-shadow:0 0 0 2px var(--gold),0 0 16px var(--gold);animation:wglow .8s ease-in-out infinite alternate;z-index:2}
+@keyframes wglow{to{box-shadow:0 0 0 2px #fff,0 0 22px var(--gold)}}
+.rc .bc{position:absolute;right:-4px;top:-6px;min-width:20px;height:20px;border-radius:50%;font-size:9px;font-weight:900;display:grid;place-items:center;color:#fff;
+ background:radial-gradient(circle,var(--c,#c53030) 0 46%,#fff 47% 52%,var(--c,#c53030) 53%);box-shadow:0 2px 4px #000a;z-index:3;padding:0 2px}
+.chips.sel .chip{opacity:.55;transform:scale(.9)}.chips.sel .chip.on{opacity:1;transform:translateY(-4px) scale(1.06);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 60%,#000),0 0 0 3px var(--gold),0 8px 14px #000a}
+</style>
+<section class="scr" id="roul" hidden>
+  <div class="felt" data-t="own" data-own="radial-gradient(ellipse 85% 55% at 50% 40%,#123a5c 0%,#0b2740 55%,#06131f 100%)" style="--fg:radial-gradient(ellipse 85% 55% at 50% 40%,#123a5c 0%,#0b2740 55%,#06131f 100%)"><div class="deco"></div>
+    <div class="stage" id="rStage"><canvas id="wCan"></canvas>
+      <div class="hud" id="rHud"><div class="k" id="hudK">PLACE YOUR BETS</div><div class="v" id="hudV">European · single zero</div><div class="big" id="hudBig" hidden><div class="num" id="hudNum"></div><div class="lbl2" id="hudLbl"></div></div></div>
+      <span class="live">● LIVE</span><span class="status" id="rStatus">waiting for spin</span>
+    </div>
+    <div class="rhist" id="rHist"><div class="res" id="rRes" style="min-height:0;font-size:17px;margin-left:auto;display:block"></div><span class="tb"><span class="betL"></span>: <b id="rTot">0</b></span></div>
+    <div class="board" id="rBoard"></div>
+  </div>
+  <div class="ctrl"><div class="bet"><div class="chips sel" id="rChips"></div><div class="acts"><button class="clr" id="rClr"></button><button class="main go" id="rGo"></button><button class="dblb" id="rDbl"></button></div></div></div>
+</section>
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog"><h2 id="sheetT"></h2><div class="tlist" id="tlist"></div></div></div>
 <iframe id="bjf" title="Blackjack" hidden style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;background:#0f212e"></iframe>
 </div>
@@ -348,6 +396,9 @@ const SFX=(()=>{let ctx=null,master=null,noise=null,on=true;
   coins(d=0,n=6){if(!ok())return;for(let i=0;i<n;i++){const t=now()+d+i*.06+Math.random()*.03,f=2600+Math.random()*1800;tone(t,f,.12,{vol:.07});tone(t,f*1.5,.08,{type:'triangle',vol:.04})}},
   lose(){if(!ok())return;const t=now();tone(t,392,.25,{type:'triangle',vol:.12});tone(t+.18,311,.4,{type:'triangle',vol:.12})},
   push(){if(!ok())return;const t=now();tone(t,523,.2,{type:'triangle',vol:.1});tone(t+.12,523,.2,{type:'triangle',vol:.08})},
+  roll(d=5){if(!ok())return;const t=now(),src=ctx.createBufferSource();src.buffer=noise;src.loop=true;const f=ctx.createBiquadFilter();f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+d);
+   const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.25);g.gain.setValueAtTime(.32,t+d*.55);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+d+.1)},
+  tick(){if(!ok())return;const t=now();nz(t,.03,{f:3800,q:4,vol:.5});tone(t,2200,.03,{type:'square',vol:.04})},
   pop(){if(!ok())return;const t=now();tone(t,420,.12,{f2:980,vol:.22});nz(t,.04,{f:3000,vol:.15})},
   thud(){if(!ok())return;const t=now();tone(t,140,.3,{f2:60,vol:.4});nz(t,.12,{type:'lowpass',f:600,vol:.35})},
   get on(){return on},set on(v){on=v;try{localStorage.setItem('sfx_on',JSON.stringify(v))}catch(e){}}
@@ -404,9 +455,9 @@ function cards(el,arr,hide){let k=0;el.innerHTML=arr.map((c,i)=>{if(!c)return '<
 
 /* ================= text ================= */
 const L={
- uk:{demo:'ДЕМО',player:'Гравець',choose:'Обирай гру',hero:'6 ігор, живі AI-ділерки, миттєві роздачі',bonus:'+500 фішок',bonusIn:'Бонус через {t}',foot:'Ігрові фішки без грошової цінності · 18+',
+ uk:{demo:'ДЕМО',player:'Гравець',choose:'Обирай гру',hero:'7 ігор, живі AI-ділерки, миттєві роздачі',bonus:'+500 фішок',bonusIn:'Бонус через {t}',foot:'Ігрові фішки без грошової цінності · 18+',
   clr:'Скинути',x2:'x2',deal:'Грати',roll:'Кинути',bet:'Ставка',dealer:'Ділер',you:'Ви',win:'Виграш',lose:'Програш',push:'Нічия',
-  g:{bj:['Блекджек','5 столів · бокові ставки'],poker:['Покер',"Casino Hold'em"],war:['Війна','Одна карта · x2'],bac:['Баккара','Гравець · Банкір'],dice:['Кубики','Більше / менше 7'],apple:['Яблуко Фортуни','10 рядів · до x349']},
+  g:{bj:['Блекджек','5 столів · бокові ставки'],poker:['Покер',"Casino Hold'em"],war:['Війна','Одна карта · x2'],bac:['Баккара','Гравець · Банкір'],dice:['Кубики','Більше / менше 7'],apple:['Яблуко Фортуни','10 рядів · до x349'],roul:['Рулетка','Європейська · LIVE']},
   sur:'Забрати ½',aCash:'Забрати',aRnd:'Випадково',aLost:'Гниле яблуко!',aStart:'Обери яблуко в нижньому ряду',war:'Війна x2',fold:'Скинути',call:'Колл x2',lo:'Менше',se:'Сім',hi:'Більше',pl:'ГРАВЕЦЬ',tl:'НІЧИЯ',bl:'БАНКІР',bP:'Гравець',bB:'Банкір',
   s:{hi:['Робіть ставки.','Вітаю! Ставки, будь ласка.'],nobet:['Спершу зробіть ставку.'],deal:['Ставки зроблено. Нехай щастить!','Роздаю.'],
    win:['Вітаю, ви виграли!','Ваша взяла!'],lose:['Нічого страшного, наступного разу виграєте.','Цього разу мій. Ще раз?'],push:['Нічия. Ставка повертається.'],
@@ -415,9 +466,9 @@ const L={
    call:['Колл прийнято. Відкриваю терн і рівер.'],fold:['Скинули. Окей.'],nq:['У ділера немає пари четвірок. Анте виплачую, колл повертаю.'],
    flop:['Флоп. Колл чи скидаєте?']},
   hands:['Старша карта','Пара','Дві пари','Трійка','Стріт','Флеш','Фул-хаус','Каре','Стріт-флеш','Роял-флеш']},
- en:{demo:'DEMO',player:'Player',choose:'Pick a game',hero:'6 games, live AI dealers, instant rounds',bonus:'+500 chips',bonusIn:'Bonus in {t}',foot:'Play chips with no cash value · 18+',
+ en:{demo:'DEMO',player:'Player',choose:'Pick a game',hero:'7 games, live AI dealers, instant rounds',bonus:'+500 chips',bonusIn:'Bonus in {t}',foot:'Play chips with no cash value · 18+',
   clr:'Clear',x2:'x2',deal:'Play',roll:'Roll',bet:'Bet',dealer:'Dealer',you:'You',win:'Win',lose:'Lose',push:'Push',
-  g:{bj:['Blackjack','5 tables · side bets'],poker:['Poker',"Casino Hold'em"],war:['War','One card · x2'],bac:['Baccarat','Player · Banker'],dice:['Dice','Over / under 7'],apple:['Apple of Fortune','10 rows · up to x349']},
+  g:{bj:['Blackjack','5 tables · side bets'],poker:['Poker',"Casino Hold'em"],war:['War','One card · x2'],bac:['Baccarat','Player · Banker'],dice:['Dice','Over / under 7'],apple:['Apple of Fortune','10 rows · up to x349'],roul:['Roulette','European · LIVE']},
   sur:'Take ½',aCash:'Cash out',aRnd:'Random',aLost:'Rotten apple!',aStart:'Pick an apple in the bottom row',war:'War x2',fold:'Fold',call:'Call x2',lo:'Under',se:'Seven',hi:'Over',pl:'PLAYER',tl:'TIE',bl:'BANKER',bP:'Player',bB:'Banker',
   s:{hi:['Place your bets.','Welcome! Bets, please.'],nobet:['Please place a bet first.'],deal:['No more bets. Good luck!','Dealing.'],
    win:['Congratulations, you win!','Winner!'],lose:["Don't worry, you'll win next time.",'House wins this one. Again?'],push:['Push. Your bet comes back.'],
@@ -425,9 +476,9 @@ const L={
    roll:['Rolling the dice!','Dice are flying!'],seven:['Seven!'],nat:['Natural {n}!'],
    call:['Call taken. Turn and river.'],fold:['Folded. Okay.'],nq:["Dealer doesn't qualify. Ante pays, call returns."],flop:['Flop. Call or fold?']},
   hands:['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush']},
- ru:{demo:'ДЕМО',player:'Игрок',choose:'Выбирай игру',hero:'6 игр, живые AI-дилеры, мгновенные раздачи',bonus:'+500 фишек',bonusIn:'Бонус через {t}',foot:'Игровые фишки без денежной ценности · 18+',
+ ru:{demo:'ДЕМО',player:'Игрок',choose:'Выбирай игру',hero:'7 игр, живые AI-дилеры, мгновенные раздачи',bonus:'+500 фишек',bonusIn:'Бонус через {t}',foot:'Игровые фишки без денежной ценности · 18+',
   clr:'Сбросить',x2:'x2',deal:'Играть',roll:'Бросить',bet:'Ставка',dealer:'Дилер',you:'Вы',win:'Выигрыш',lose:'Проигрыш',push:'Ничья',
-  g:{bj:['Блекджек','5 столов · боковые ставки'],poker:['Покер',"Casino Hold'em"],war:['Война','Одна карта · x2'],bac:['Баккара','Игрок · Банкир'],dice:['Кубики','Больше / меньше 7'],apple:['Яблоко Фортуны','10 рядов · до x349']},
+  g:{bj:['Блекджек','5 столов · боковые ставки'],poker:['Покер',"Casino Hold'em"],war:['Война','Одна карта · x2'],bac:['Баккара','Игрок · Банкир'],dice:['Кубики','Больше / меньше 7'],apple:['Яблоко Фортуны','10 рядов · до x349'],roul:['Рулетка','Европейская · LIVE']},
   sur:'Забрать ½',aCash:'Забрать',aRnd:'Случайно',aLost:'Гнилое яблоко!',aStart:'Выбери яблоко в нижнем ряду',war:'Война x2',fold:'Сбросить',call:'Колл x2',lo:'Меньше',se:'Семь',hi:'Больше',pl:'ИГРОК',tl:'НИЧЬЯ',bl:'БАНКИР',bP:'Игрок',bB:'Банкир',
   s:{hi:['Делайте ставки.','Привет! Ставки, пожалуйста.'],nobet:['Сначала сделайте ставку.'],deal:['Ставки сделаны. Удачи!','Раздаю.'],
    win:['Поздравляю, вы выиграли!','Ваша взяла!'],lose:['Ничего страшного, в следующий раз выиграете.','В этот раз мой. Ещё раз?'],push:['Ничья. Ставка возвращается.'],
@@ -446,8 +497,9 @@ const APPLE_SHAPE='<path d="M20 12c-3-3-9-3-11 2-3 7 1 18 6 20 2 1 3 0 5 0s3 1 5
 const APPLE_G=`<svg viewBox="0 0 40 40" width="40" height="40">${APPLE_SHAPE.replace('FILL','url(#apR)')}<path d="M21 9c2-4 7-4 8-3-2 3-5 4-8 3z" fill="#3aa53a"/><ellipse cx="14" cy="19" rx="2.5" ry="4" fill="#fff" opacity=".45" transform="rotate(20 14 19)"/></svg>`;
 const APPLE_B=`<svg viewBox="0 0 40 40" width="40" height="40">${APPLE_SHAPE.replace('FILL','url(#apB)')}<circle cx="15" cy="22" r="3" fill="#1e120a" opacity=".7"/><circle cx="25" cy="27" r="2.2" fill="#1e120a" opacity=".7"/><circle cx="23" cy="18" r="1.6" fill="#1e120a" opacity=".6"/><path d="M26 24c3-1 5 1 6 3" stroke="#f0c98a" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="32" cy="27.3" r="1.3" fill="#3b2a18"/></svg>`;
 const APPLE_Q=`<svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 12c-3-3-9-3-11 2-3 7 1 18 6 20 2 1 3 0 5 0s3 1 5 0c5-2 9-13 6-20-2-5-8-5-11-2z" fill="#ffffff14" stroke="#ffffff40" stroke-width="1.2"/><path d="M20 12c0-3 1-5 3-6" stroke="#ffffff40" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
-const COVERS={bj:'c_bj.jpg',poker:'c_poker.jpg',war:'c_war.jpg',bac:'c_bac.jpg',dice:'c_dice.jpg',apple:'c_apple.jpg'};
+const COVERS={roul:'c_roul.jpg',bj:'c_bj.jpg',poker:'c_poker.jpg',war:'c_war.jpg',bac:'c_bac.jpg',dice:'c_dice.jpg',apple:'c_apple.jpg'};
 const GAMES=[
+ {k:'roul',wide:true,bg:'radial-gradient(ellipse at 50% 40%,#123a5c,#060f19)',art:''},
  {k:'bj',bg:'radial-gradient(ellipse at 70% 30%,#2b6fa6,#0e2f4d)',art:`<svg class="art" viewBox="0 0 300 170" preserveAspectRatio="xMidYMid slice"><g transform="translate(170 18) rotate(-12)"><rect width="70" height="98" rx="7" fill="#fff"/><text x="10" y="24" font-size="22" font-weight="800" font-family="Outfit" fill="#15171c">A</text><use href="#sS" x="20" y="34" width="32" height="32" fill="#15171c"/></g><g transform="translate(215 28) rotate(10)"><rect width="70" height="98" rx="7" fill="#fff"/><text x="8" y="24" font-size="20" font-weight="800" font-family="Outfit" fill="#c8102e">K</text><circle cx="35" cy="54" r="18" fill="#c8102e"/><path d="M22 60h26l3-16-8 7-5-11-5 11-8-7z" fill="url(#gold)"/></g></svg>`},
  {k:'poker',bg:'radial-gradient(ellipse at 70% 20%,#1d5a8a,#081d30)',art:`<svg class="art" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice"><g transform="translate(62 14) rotate(-14)"><rect width="46" height="64" rx="5" fill="#fff"/><use href="#sH" x="12" y="18" width="22" height="22" fill="#c8102e"/></g><g transform="translate(92 12) rotate(12)"><rect width="46" height="64" rx="5" fill="#fff"/><use href="#sH" x="12" y="18" width="22" height="22" fill="#c8102e"/></g><circle cx="34" cy="48" r="20" fill="#c53030" stroke="#fff" stroke-width="4" stroke-dasharray="6 5"/></svg>`},
  {k:'war',bg:'radial-gradient(ellipse at 70% 20%,#7a2230,#220810)',art:`<svg class="art" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice"><g transform="translate(40 16) rotate(-18)"><rect width="46" height="64" rx="5" fill="#fff"/><use href="#sS" x="12" y="18" width="22" height="22" fill="#15171c"/></g><g transform="translate(86 16) rotate(18)"><rect width="46" height="64" rx="5" fill="#fff"/><use href="#sD" x="12" y="18" width="22" height="22" fill="#c8102e"/></g><path d="M78 30l6 14 14 2-10 9 3 14-13-7-13 7 3-14-10-9 14-2z" fill="#ffd34d"/></svg>`},
@@ -455,11 +507,11 @@ const GAMES=[
  {k:'dice',bg:'radial-gradient(ellipse at 70% 20%,#4b2f8a,#120a28)',art:`<svg class="art" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice"><g transform="translate(46 14) rotate(-14)"><rect width="46" height="46" rx="10" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#0f212e"/><circle cx="23" cy="23" r="5" fill="#0f212e"/><circle cx="34" cy="34" r="5" fill="#0f212e"/></g><g transform="translate(92 26) rotate(14)"><rect width="46" height="46" rx="10" fill="#fff"/><circle cx="12" cy="12" r="5" fill="#0f212e"/><circle cx="34" cy="12" r="5" fill="#0f212e"/><circle cx="12" cy="34" r="5" fill="#0f212e"/><circle cx="34" cy="34" r="5" fill="#0f212e"/></g></svg>`},
  {k:'apple',bg:'radial-gradient(ellipse at 70% 20%,#1f7a3a,#062510)',art:`<svg class="art" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice"><g transform="translate(58 14) scale(1.6)">${APPLE_G}</g><g transform="translate(100 44) scale(1)" opacity=".9">${APPLE_B}</g></svg>`}];
 function lobby(){const T=t();
-  $('tiles').innerHTML=GAMES.map(g=>`<button class="tile${COVERS[g.k]?' has-img':''}" data-g="${g.k}" style="background:${COVERS[g.k]?`url(${COVERS[g.k]})`:g.bg}">${COVERS[g.k]?'':g.art}<b>${T.g[g.k][0]}</b><small>${T.g[g.k][1]}</small></button>`).join('');
+  $('tiles').innerHTML=GAMES.map(g=>`<button class="tile${g.wide?' wide':''}${COVERS[g.k]?' has-img':''}" data-g="${g.k}" style="background:${COVERS[g.k]?`url(${COVERS[g.k]})`:g.bg}">${COVERS[g.k]?'':g.art}<b>${T.g[g.k][0]}</b><small>${T.g[g.k][1]}</small></button>`).join('');
   $('heroP').textContent=T.hero;$('footL').textContent=T.foot;$('demoL').textContent=T.demo;
   if(bal<5)setBal(1000,true)}
 /* ================= navigation ================= */
-const SCR=['lobby','war','dice','bac','poker','apple'];
+const SCR=['lobby','war','dice','bac','poker','apple','roul'];
 function show(id){SCR.forEach(s=>$(s).hidden=s!==id);$('back').hidden=id==='lobby';$('gear').hidden=id==='lobby';$('lang').hidden=id!=='lobby';document.body.dataset.scr=id;document.body.classList.toggle('rot',id==='poker'&&store.get('poker_rot',false));updLand();
   $('ttl').textContent=id==='lobby'?'Remoland':t().g[id][0];
   if(tg&&tg.BackButton){try{id==='lobby'?tg.BackButton.hide():tg.BackButton.show()}catch(e){}}}
@@ -625,7 +677,7 @@ wireBet('poker',G.poker);$('pFold').addEventListener('click',()=>G.poker.fold())
 const FELTS={own:null,blue:'radial-gradient(ellipse 85% 55% at 50% 42%,#2b6fa6 0%,#1a4f7d 42%,#0e2f4d 78%,#0a2136 100%)',green:'radial-gradient(ellipse 85% 55% at 50% 40%,#169c66 0%,#0c623f 48%,#063823 100%)',pool:'radial-gradient(ellipse 80% 60% at 50% 45%,#22b86a 0%,#108a4c 50%,#08623a 100%)',f1:'linear-gradient(180deg,#34363b,#232428 60%,#1a1b1e)',black:'radial-gradient(ellipse 85% 55% at 50% 40%,#2c2c2e 0%,#141415 55%,#060606 100%)'};
 const FN={uk:{own:'Фірмовий',blue:'Синій',green:'Класичний',pool:'Більярд',f1:'Гран-прі',black:'Чорний VIP',title:'Обери стіл'},en:{own:'Signature',blue:'Blue',green:'Classic',pool:'Billiard',f1:'Grand Prix',black:'Black VIP',title:'Choose a table'},ru:{own:'Фирменный',blue:'Синий',green:'Классический',pool:'Бильярд',f1:'Гран-при',black:'Чёрный VIP',title:'Выбери стол'}};
 function setFelt(g,k){const f=$(g).querySelector('.felt');f.dataset.t=k;f.style.setProperty('--fg',k==='own'?f.dataset.own:FELTS[k]);store.set('felt_'+g,k)}
-['war','dice','bac','poker','apple'].forEach(g=>setFelt(g,store.get('felt_'+g,'own')));
+['war','dice','bac','poker','apple','roul'].forEach(g=>setFelt(g,store.get('felt_'+g,'own')));
 function openSheet(){if(!cur||cur.phase!=='bet'||cur.busy)return;const g=SCR.find(x=>!$(x).hidden),f=$(g).querySelector('.felt'),N=FN[lang];$('sheetT').textContent=N.title;
   $('tlist').innerHTML=Object.keys(FELTS).map(k=>`<button class="tl${f.dataset.t===k?' on':''}" data-f="${k}"><span class="sw" style="background:${k==='own'?f.dataset.own:FELTS[k]}"></span>${N[k]}</button>`).join('');$('sheet').hidden=false}
 $('gear').addEventListener('click',openSheet);
@@ -667,6 +719,136 @@ $('aCash').addEventListener('click',()=>G.apple.cash());$('aRnd').addEventListen
 
 $('sfx').addEventListener('click',()=>{SFX.on=!SFX.on;$('sfx').classList.toggle('off',!SFX.on);if(SFX.on)SFX.chip()});
 $('sfx').classList.toggle('off',!SFX.on);
+/* ================= EUROPEAN ROULETTE ================= */
+const WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+const rcol=n=>n===0?'z':REDS.has(n)?'r':'k';
+const RODDS=k=>k[0]==='n'?35:(k[0]==='d'||k[0]==='c')?2:1;
+function rwins(k,n){if(k[0]==='n')return +k.slice(1)===n;if(n===0)return false;
+ switch(k){case'red':return REDS.has(n);case'black':return !REDS.has(n);case'odd':return n%2===1;case'even':return n%2===0;case'low':return n<=18;case'high':return n>=19;
+ case'd1':return n<=12;case'd2':return n>12&&n<=24;case'd3':return n>24;case'c1':return n%3===1;case'c2':return n%3===2;case'c3':return n%3===0}return false}
+const RL={uk:{spin:'Крутити',low:'1–18',high:'19–36',even:'ПАРНЕ',odd:'НЕПАРНЕ',red:'ЧЕРВОНЕ',black:'ЧОРНЕ',d:['1–12','13–24','25–36'],rn:{r:'ЧЕРВОНЕ',k:'ЧОРНЕ',z:'ЗЕРО'},
+  place:'РОБІТЬ СТАВКИ',nomore:'СТАВОК БІЛЬШЕ НЕМАЄ',drop:'КУЛЬКА ПАДАЄ',landed:'ВИПАЛО',sub:'Європейська · одне зеро',st:['очікування','кулька в грі','кулька падає','кулька зупинилась']},
+ en:{spin:'Spin',low:'1–18',high:'19–36',even:'EVEN',odd:'ODD',red:'RED',black:'BLACK',d:['1st 12','2nd 12','3rd 12'],rn:{r:'RED',k:'BLACK',z:'ZERO'},
+  place:'PLACE YOUR BETS',nomore:'NO MORE BETS',drop:'BALL DROPPING',landed:'LANDED ON',sub:'European · single zero',st:['waiting for spin','ball in play','ball dropping','ball stopped']},
+ ru:{spin:'Крутить',low:'1–18',high:'19–36',even:'ЧЁТ',odd:'НЕЧЕТ',red:'КРАСНОЕ',black:'ЧЁРНОЕ',d:['1–12','13–24','25–36'],rn:{r:'КРАСНОЕ',k:'ЧЁРНОЕ',z:'ЗЕРО'},
+  place:'ДЕЛАЙТЕ СТАВКИ',nomore:'СТАВОК БОЛЬШЕ НЕТ',drop:'ШАРИК ПАДАЕТ',landed:'ВЫПАЛО',sub:'Европейская · одно зеро',st:['ожидание','шарик в игре','шарик падает','шарик остановился']}};
+const rl=()=>RL[lang];
+
+/* ---------- holographic 3D wheel on canvas ---------- */
+const W3={cv:null,ctx:null,w:0,h:0,dpr:1,rot:0,ball:null,trail:[],win:null,glow:0,
+ size(){const c=this.cv,r=c.getBoundingClientRect();this.dpr=Math.min(devicePixelRatio||1,2.5);c.width=Math.round(r.width*this.dpr);c.height=Math.round(r.height*this.dpr);this.w=r.width;this.h=r.height},
+ // project wheel-space point (x,y on plate, z up) to screen
+ P(x,y,z){const tilt=1.02,S=Math.min(this.w*.355,this.h*.6),cy=this.h*.55,cx=this.w/2;
+  const yy=y*Math.cos(tilt)-z*Math.sin(tilt),depth=y*Math.sin(tilt)+z*Math.cos(tilt),k=1/(1+depth*.18);
+  return [cx+x*S*k,cy+yy*S*k,k]},
+ ring(r,z,col,lw,from=0,to=Math.PI*2,n=96){const c=this.ctx;c.beginPath();for(let i=0;i<=n;i++){const a=from+(to-from)*i/n,[X,Y]=this.P(r*Math.cos(a),r*Math.sin(a),z);i?c.lineTo(X,Y):c.moveTo(X,Y)}c.strokeStyle=col;c.lineWidth=lw;c.stroke()},
+ draw(){const c=this.ctx,d=this.dpr;if(!c)return;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,this.w,this.h);
+  const cyan='#2fd3ff',N=37,step=Math.PI*2/N;
+  // bowl wall wireframe (back half first)
+  const R0=1.32,R1=1.18;
+  for(let i=0;i<48;i++){const a=i/48*Math.PI*2,[x1,y1]=this.P(R0*Math.cos(a),R0*Math.sin(a),.22),[x2,y2]=this.P(R1*Math.cos(a),R1*Math.sin(a),0);
+   c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=Math.sin(a)>0?'#2fd3ff22':'#2fd3ff44';c.lineWidth=1;c.stroke()}
+  this.ring(R0,.22,'#2fd3ff66',1.5);this.ring(R0+.04,.24,'#2fd3ff33',1);this.ring(R1,0,'#2fd3ff55',1.2);this.ring(1.1,0,'#2fd3ff33',1);
+  // deflector diamonds
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+.2,[x,y,k]=this.P(1.24*Math.cos(a),1.24*Math.sin(a),.1);c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#cfe9ff';c.globalAlpha=.85;c.fillRect(-3*k,-3*k,6*k,6*k);c.restore()}
+  // pockets
+  const r1=.98,r2=.76,num=.87;
+  for(let i=0;i<N;i++){const n=WHEEL[i],a0=this.rot+i*step-step/2,a1=a0+step;
+   const pts=[[r1,a0],[r1,a1],[r2,a1],[r2,a0]].map(([r,a])=>this.P(r*Math.cos(a),r*Math.sin(a),0));
+   c.beginPath();pts.forEach(([X,Y],j)=>j?c.lineTo(X,Y):c.moveTo(X,Y));c.closePath();
+   const col=rcol(n),win=this.win===n;
+   c.fillStyle=win?(this.glow>0?`rgba(0,231,1,${.55+.35*Math.sin(this.glow)})`:'#00e701'):col==='r'?'#c81e30':col==='z'?'#0e9a4e':'#141821';c.fill();
+   c.strokeStyle='#2fd3ff55';c.lineWidth=1;c.stroke();
+   const am=this.rot+i*step,[tx,ty,k]=this.P(num*Math.cos(am),num*Math.sin(am),0);
+   c.fillStyle='#fff';c.font=`800 ${Math.max(7,10*k*Math.min(1,this.w/360))}px Outfit,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(n,tx,ty)}
+  this.ring(r1,0,'#2fd3ffaa',1.4);this.ring(r2,0,'#2fd3ff88',1.2);
+  // inner cone + turret
+  for(const [r,z,a] of [[.7,.03,.5],[.58,.07,.35],[.45,.11,.3],[.32,.15,.3],[.2,.18,.35]])this.ring(r,z,`rgba(47,211,255,${a})`,1);
+  for(let i=0;i<4;i++){const a=this.rot+i*Math.PI/2,[x1,y1]=this.P(.04*Math.cos(a),.04*Math.sin(a),.26),[x2,y2]=this.P(.2*Math.cos(a),.2*Math.sin(a),.22);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle='#e8f6ff';c.lineWidth=1.6;c.stroke()}
+  const [hx,hy]=this.P(0,0,.36),[hx2,hy2]=this.P(0,0,.2);c.beginPath();c.moveTo(hx,hy);c.lineTo(hx2,hy2);c.strokeStyle='#e8f6ff';c.lineWidth=1.6;c.stroke();
+  // front part of the bowl lip
+  this.ring(R0,.22,'#2fd3ffaa',1.6,0,Math.PI);
+  // ball + trail
+  if(this.ball){const {a,r,z}=this.ball;this.trail.push(this.P(r*Math.cos(a),r*Math.sin(a),z));if(this.trail.length>14)this.trail.shift();
+   for(let i=1;i<this.trail.length;i++){const [x1,y1]=this.trail[i-1],[x2,y2]=this.trail[i];c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=`rgba(200,240,255,${i/this.trail.length*.55})`;c.lineWidth=3*i/this.trail.length;c.stroke()}
+   const [bx,by,k]=this.P(r*Math.cos(a),r*Math.sin(a),z),br=Math.max(3.5,7*k*Math.min(1,this.w/360));
+   const g=c.createRadialGradient(bx-br*.3,by-br*.35,br*.1,bx,by,br*2.6);g.addColorStop(0,'#ffffff');g.addColorStop(.35,'#e9f7ff');g.addColorStop(.42,'rgba(120,220,255,.45)');g.addColorStop(1,'rgba(47,211,255,0)');
+   c.fillStyle=g;c.beginPath();c.arc(bx,by,br*2.6,0,Math.PI*2);c.fill();
+   if(this.win!=null){c.beginPath();c.arc(bx,by,br*2.4,0,Math.PI*2);c.strokeStyle='#00e701';c.lineWidth=2;c.stroke()}}
+ }};
+
+let rRaf=0;
+function wheelLoop(){W3.draw();rRaf=requestAnimationFrame(wheelLoop)}
+
+G.roul={phase:'bet',busy:false,bets:{},last:null,stack:[],chip:10,hist:[],
+ total(){return Object.values(this.bets).reduce((a,b)=>a+b,0)},
+ pending(){return this.phase==='bet'?this.total():0},
+ leave(){bal+=this.total();this.bets={};cancelAnimationFrame(rRaf);rRaf=0},
+ enter(re){const T=t(),R=rl();$('rGo').textContent=R.spin;$('rClr').textContent=T.clr;$('rDbl').textContent=T.x2;$('roul').querySelector('.betL').textContent=T.bet;
+  if(!W3.cv){W3.cv=$('wCan');W3.ctx=W3.cv.getContext('2d');new ResizeObserver(()=>W3.size()).observe($('rStage'))}
+  W3.size();if(!rRaf)wheelLoop();this.board();this.hud(R.place,R.sub);$('rStatus').textContent=R.st[0];this.draw()},
+ hud(k,v,n){$('hudK').textContent=k;$('hudV').textContent=v||'';$('hudV').hidden=!v;const b=$('hudBig');b.hidden=n==null;
+  $('rHud').className='hud'+(n!=null?' ok':k===rl().nomore||k===rl().drop?' warn':'');
+  if(n!=null){$('hudNum').textContent=n;$('hudNum').className='num '+rcol(n);$('hudLbl').textContent=`${n} ${rl().rn[rcol(n)]}`}},
+ board(){const R=rl();let h='';
+  h+=`<button class="rc n z" data-k="n0" style="grid-column:3/6">0</button>`;
+  const outs=[['low',R.low],['even',R.even],['red',R.red],['black',R.black],['odd',R.odd],['high',R.high]];
+  outs.forEach(([k,l],i)=>h+=`<button class="rc o ${k}" data-k="${k}" style="grid-column:1;grid-row:${2+i*2}/span 2"><span>${l}</span></button>`);
+  [0,1,2].forEach(i=>h+=`<button class="rc dz" data-k="d${i+1}" style="grid-column:2;grid-row:${2+i*4}/span 4"><span>${R.d[i]}</span></button>`);
+  for(let r=0;r<12;r++)for(let c=0;c<3;c++){const n=r*3+c+1;h+=`<button class="rc n ${rcol(n)}" data-k="n${n}" style="grid-column:${3+c};grid-row:${2+r}">${n}</button>`}
+  [1,2,3].forEach(c=>h+=`<button class="rc col" data-k="c${c}" style="grid-column:${2+c};grid-row:14">2:1</button>`);
+  $('rBoard').innerHTML=h;this.marks()},
+ marks(){const cols={5:'#6b46c1',10:'#2b6cb0',25:'#2f855a',50:'#c53030',100:'#1a1a1a'};
+  $('rBoard').querySelectorAll('.rc').forEach(el=>{const v=this.bets[el.dataset.k];el.querySelector('.bc')?.remove();
+   if(v){const s=document.createElement('span');s.className='bc';const top=Object.keys(cols).map(Number).filter(x=>x<=v).pop()||5;s.style.setProperty('--c',cols[top]);s.textContent=v>=1000?(v/1000).toFixed(1)+'k':v;el.append(s)}})},
+ draw(){$('rTot').textContent=this.total();$('bal').textContent=bal;
+  [...$('rChips').children].forEach(c=>c.classList.toggle('on',+c.dataset.v===this.chip));
+  $('rHist').querySelectorAll('i').forEach(e=>e.remove());const tb=$('rHist').querySelector('.tb');
+  this.hist.slice(0,9).reverse().forEach(n=>{const i=document.createElement('i');i.className=rcol(n);i.textContent=n;$('rHist').prepend(i)});
+  void tb},
+ place(k){if(this.phase!=='bet'||this.busy)return;const v=this.chip;if(v>bal)return;
+  if(this._fresh){this._fresh=false;$('rBoard').querySelectorAll('.win').forEach(e=>e.classList.remove('win'))}
+  bal-=v;this.bets[k]=(this.bets[k]||0)+v;this.stack.push([k,v]);SFX.chip();buzz();this.marks();this.draw()},
+ clear(){if(this.phase!=='bet')return;if(this.total())SFX.tap();bal+=this.total();this.bets={};this.stack=[];this.marks();this.draw()},
+ double(){if(this.phase!=='bet')return;const n=this.total();if(!n||n>bal)return;bal-=n;for(const k in this.bets)this.bets[k]*=2;SFX.stack();this.marks();this.draw()},
+ async play(){if(this.phase!=='bet'||this.busy)return;const stake=this.total();const R=rl();
+  if(!stake){this.hud(R.place,t().s.nobet[0]);return}
+  this.busy=true;this.phase='spin';this.last={...this.bets};save();$('rBoard').querySelectorAll('.win').forEach(e=>e.classList.remove('win'));W3.win=null;W3.glow=0;
+  const u=new Uint32Array(1);crypto.getRandomValues(u);const n=u[0]%37,idx=WHEEL.indexOf(n),step=Math.PI*2/37;
+  this.hud(R.nomore,'');$('rStatus').textContent=R.st[1];res('rRes');SFX.roll&&SFX.roll(5.2);
+  const T=6.6,tl=5.0,td=3.6,rot0=W3.rot,w0=2.3;
+  const rotAt=x=>rot0+w0*(x-x*x/(2*9.5)); // rotor slowly decelerating
+  const aTarget=rotAt(tl)+idx*step,turns=7;
+  const ballAng=x=>{if(x>=tl)return rotAt(x)+idx*step;const e=1-Math.pow(1-x/tl,2.4);return aTarget+turns*Math.PI*2*(1-e)};
+  const t0=performance.now();let lastTick=0,dropped=false;
+  await new Promise(done=>{const tick=now=>{const x=(now-t0)/1000;W3.rot=rotAt(Math.min(x,T));
+    let r=1.2,z=.13;
+    if(x>td&&x<tl){const q=(x-td)/(tl-td),sm=q*q*(3-2*q);r=1.2-(1.2-.87)*sm+.07*Math.abs(Math.sin(q*Math.PI*3.2))*(1-q);z=.13*(1-sm)+.05*Math.abs(Math.sin(q*Math.PI*3.2))*(1-q);
+     if(!dropped){dropped=true;this.hud(R.drop,'');$('rStatus').textContent=R.st[2]}
+     if(Math.sin(q*Math.PI*3.2)*Math.sin((q-.016)*Math.PI*3.2)<0&&now-lastTick>90){lastTick=now;SFX.tick&&SFX.tick()}}
+    else if(x>=tl){r=.87;z=0}
+    const sp=x<tl?((x<.01?0:Math.abs(ballAng(x)-ballAng(x-.016))/.016/(Math.PI*2))):Math.abs(w0*(1-x/9.5))/(Math.PI*2);
+    if(x<tl)$('hudV').textContent=`ball ${sp.toFixed(2)} rps · rotor ${(w0*(1-x/9.5)/(Math.PI*2)).toFixed(2)} rps`,$('hudV').hidden=false;
+    W3.ball={a:ballAng(x),r,z};
+    if(x<T)requestAnimationFrame(tick);else done()};requestAnimationFrame(tick)});
+  // result
+  W3.win=n;let gs=performance.now();const pulse=now=>{W3.glow=(now-gs)/180;if(W3.win===n&&this.phase!=='bet'||now-gs<2500)requestAnimationFrame(pulse);else W3.glow=0};requestAnimationFrame(pulse);
+  $('rStatus').textContent=R.st[3];this.hud(R.landed,'',n);buzz('heavy');
+  let ret=0;for(const [k,v] of Object.entries(this.bets))if(rwins(k,n))ret+=v*(RODDS(k)+1);
+  $('rBoard').querySelectorAll('.rc').forEach(el=>{if(rwins(el.dataset.k,n))el.classList.add('win')});
+  setBal(bal+ret,ret>0);const net=ret-stake;
+  if(net>0)res('rRes',`+${net}`,'');else if(net<0)res('rRes',`${net}`,'','l');else res('rRes',t().push,'','p');
+  this.hist.unshift(n);this.hist=this.hist.slice(0,20);
+  await wait(700);
+  this.phase='bet';this.busy=false;this._fresh=true;this.bets={};this.stack=[];
+  const need=Object.values(this.last).reduce((a,b)=>a+b,0);if(need&&need<=bal){bal-=need;this.bets={...this.last}}
+  save();this.marks();this.draw()}};
+$('rChips').innerHTML=CHIPS.map(([v,col])=>`<button class="chip" data-v="${v}" style="--c:${col}">${v}</button>`).join('');
+$('rChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){G.roul.chip=+c.dataset.v;SFX.tap();G.roul.draw()}});
+$('rBoard').addEventListener('click',e=>{const c=e.target.closest('.rc');if(c)G.roul.place(c.dataset.k)});
+$('rClr').addEventListener('click',()=>G.roul.clear());$('rDbl').addEventListener('click',()=>G.roul.double());$('rGo').addEventListener('click',()=>G.roul.play());
+
 /* ================= boot ================= */
 function texts(){document.documentElement.lang=lang;$('lang').textContent=lang==='uk'?'UA':lang.toUpperCase()}
 texts();$('bal').textContent=bal;show('lobby');lobby();
